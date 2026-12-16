@@ -445,3 +445,20 @@ button:disabled {
     overflow: hidden;
   }
 }
+.replace {
+  background: var(--soft);
+  border-radius: 18px;
+  padding: 14px 18px;
+}
+.replace summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.replace input {
+  background: var(--panel);
+  margin-top: 10px;
+}
+.actions a {
+  min-width: 0;
+  word-break: break-word;
+}

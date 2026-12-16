@@ -47,12 +47,20 @@ async function handle(r: Request) {
         user?.tg || "",
         +owner,
       ).first<any>();
-      const obj = p && (await bucket.get(file));
+      const release = await q(
+        "select * from releases where id=?",
+        file,
+      ).first<any>();
+      const obj =
+        (p || seed.some((x) => x.name === file)) &&
+        (await bucket.get(release?.objectKey || file));
       return obj
         ? new Response(obj.body, {
             headers: {
+              "Cache-Control": "private, no-store",
               "Content-Disposition":
-                "attachment; filename*=UTF-8''" + encodeURIComponent(p.file),
+                "attachment; filename*=UTF-8''" +
+                encodeURIComponent(release?.file || p.file),
               "Content-Type": "application/octet-stream",
               "X-Content-Type-Options": "nosniff",
               "Content-Security-Policy": "sandbox",
@@ -69,6 +77,11 @@ async function handle(r: Request) {
       name: user?.name,
       owner,
       projects,
+      releases: await all(
+        "select releases.id,releases.file from releases left join projects on projects.id=releases.id where projects.id is null or status='ok' or tg=? or ?=1",
+        user?.tg || "",
+        +owner,
+      ),
       labels: [
         off,
         ...(await all("select name from labels")).map((x) => x.name),
@@ -178,6 +191,21 @@ async function handle(r: Request) {
   }
   const p = await q("select status from projects where id=?", id).first<any>();
   const original = seed.some((x) => x.name === id);
+  if (act === "replace") {
+    if (!owner || (!original && !p)) return fail();
+    const file = data.get("file");
+    if (!(file instanceof File) || !file.size || file.size > 40 * 1024 * 1024)
+      return fail("Выберите непустой файл до 40 МБ");
+    const objectKey = "releases/" + crypto.randomUUID();
+    await bucket.put(objectKey, file.stream());
+    await q(
+      "insert into releases(id,file,objectKey) values(?,?,?) on conflict(id) do update set file=excluded.file,objectKey=excluded.objectKey",
+      id,
+      file.name,
+      objectKey,
+    ).run();
+    return json({});
+  }
   if (
     act === "comment" &&
     (original || p?.status === "ok") &&

@@ -60,6 +60,7 @@ export default function Home() {
     [busy, B] = useState(false),
     [dark, D] = useState(false);
   const open = (v: string) => {
+    save("");
     E("");
     M(v);
   };
@@ -90,6 +91,7 @@ export default function Home() {
       await refresh();
       form?.reset();
       open(next);
+      if (act === "replace") save("Файл обновлён");
     } catch (e: any) {
       E(e.message || "Ошибка соединения");
       if (act === "login") M("login");
@@ -116,6 +118,9 @@ export default function Home() {
     db.marks.filter((m: any) => m.id === p.id).map((m: any) => m.label);
   const all: any[] = [...items, ...db.projects],
     p = all.find((o) => o.id === id);
+  const currentFile =
+    db.releases?.find((r: any) => r.id === id)?.file || p?.file;
+  const [saved, save] = useState("");
   const list = all.filter(
     (o) =>
       (o.url || o.status === "ok") &&
@@ -431,17 +436,44 @@ export default function Home() {
                       Пост в Telegram
                     </a>
                   ) : (
-                    <>
-                      <a href={p.github} target="_blank" rel="noreferrer">
-                        GitHub
-                      </a>
-                      <a className="filled" href={"/api?file=" + p.id}>
-                        <Download />
-                        {p.file}
-                      </a>
-                    </>
+                    <a href={p.github} target="_blank" rel="noreferrer">
+                      GitHub
+                    </a>
+                  )}
+                  {currentFile && (
+                    <a
+                      className="filled"
+                      href={"/api?file=" + encodeURIComponent(p.id)}
+                    >
+                      <Download />
+                      {currentFile}
+                    </a>
                   )}
                 </div>
+                {db.owner && (
+                  <details className="replace">
+                    <summary>
+                      {currentFile ? "Заменить файл" : "Прикрепить файл"}
+                    </summary>
+                    <form
+                      className="stack"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        save("");
+                        send("replace", {}, e.currentTarget);
+                      }}
+                    >
+                      <label>
+                        Файл проекта · до 40 МБ
+                        <input required name="file" type="file" />
+                      </label>
+                      <button className="filled" disabled={busy}>
+                        {busy ? "Загрузка…" : "Сохранить файл"}
+                      </button>
+                    </form>
+                  </details>
+                )}
+                {saved && <p role="status">{saved}</p>}
                 {db.owner && p.status === "pending" && (
                   <div className="actions">
                     <button className="filled" onClick={() => send("ok")}>
