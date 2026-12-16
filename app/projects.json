@@ -1,0 +1,86 @@
+[
+  {
+    "name": "FilletGram",
+    "description": "Концепт клиента на базе exteraGram. Чаты занимают место приложений на рабочем столе с виджетами и обоями.",
+    "url": "https://t.me/plugns1m/351",
+    "major": true,
+    "category": "Telegram"
+  },
+  {
+    "name": "FreeVisuals",
+    "description": "Визуальные эффекты для Minecraft. Настройте игру под себя или импортируйте готовый конфиг.",
+    "url": "https://t.me/plugns1m/390",
+    "major": true,
+    "category": "Minecraft"
+  },
+  {
+    "name": "BotCreator",
+    "description": "Конструктор ботов в разработке. Автор анонсировал проект в Telegram.",
+    "url": "https://t.me/plugns1m/462",
+    "major": true,
+    "category": "Боты"
+  },
+  {
+    "name": "Music Downloader",
+    "description": "Ищите, слушайте и скачивайте треки прямо в exteraGram. Есть поддержка Яндекс Музыки.",
+    "url": "https://t.me/plugns1m/242",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "Phone Agent",
+    "description": "ИИ-агент для работы на телефоне через Termux. В посте есть ссылка на исходный код.",
+    "url": "https://t.me/plugns1m/73",
+    "major": false,
+    "category": "Android"
+  },
+  {
+    "name": "Quick Konkurs",
+    "description": "Бот для проведения розыгрышей в Telegram.",
+    "url": "https://t.me/plugns1m/506",
+    "major": false,
+    "category": "Боты"
+  },
+  {
+    "name": "Termux Bridge",
+    "description": "Запускайте скрипты Termux поверх exteraGram.",
+    "url": "https://t.me/plugns1m/144",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "Lang Maker",
+    "description": "Создайте свой перевод Telegram в настройках плагина.",
+    "url": "https://t.me/plugns1m/115",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "Theme Maker",
+    "description": "Редактор тем для exteraGram.",
+    "url": "https://t.me/plugns1m/225",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "T9 Better",
+    "description": "Меняйте стиль текста по своей инструкции с помощью Groq.",
+    "url": "https://t.me/plugns1m/68",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "Letter Swap",
+    "description": "Плагин для замены букв в сообщениях.",
+    "url": "https://t.me/plugns1m/85",
+    "major": false,
+    "category": "Плагины"
+  },
+  {
+    "name": "TTS",
+    "description": "Озвучьте сообщение одним из десяти голосов командой .tts.",
+    "url": "https://t.me/plugns1m/26",
+    "major": false,
+    "category": "Плагины"
+  }
+]
