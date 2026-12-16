@@ -65,8 +65,35 @@ export default function Home() {
     E("");
     M(v);
   };
+  function pageRequest(f: FormData) {
+    f.set("session", sessionStorage.getItem("store.session") || "");
+    return fetch(server + "/api", {
+      method: "POST",
+      body: f,
+      credentials: "omit",
+    });
+  }
+  async function download(id: string, name: string) {
+    const f = new FormData();
+    f.set("act", "read");
+    f.set("download", id);
+    const r = await pageRequest(f);
+    if (!r.ok) {
+      E("Не удалось скачать файл");
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await r.blob());
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
   async function refresh() {
-    const r = await fetch(server + "/api", { cache: "no-store" });
+    const read = new FormData();
+    read.set("act", "read");
+    const r = server
+      ? await pageRequest(read)
+      : await fetch(server + "/api", { cache: "no-store" });
     if (!r.ok) throw Error("Не удалось загрузить магазин");
     set(await r.json());
   }
@@ -83,12 +110,21 @@ export default function Home() {
       Object.entries({ act, id, ...props }).forEach(([k, v]) =>
         f.set(k, String(v)),
       );
-      const r = await fetch(server + "/api", {
-        method: "POST",
-        headers: { "x-store": "1" },
-        body: f,
-      });
+      const r = server
+        ? await pageRequest(f)
+        : await fetch(server + "/api", {
+            method: "POST",
+            headers: { "x-store": "1" },
+            body: f,
+          });
       if (!r.ok) throw Error((await r.json()).error);
+      if (server && act === "login") {
+        const { session } = await r.json();
+        if (!session) throw Error("Не удалось войти");
+        sessionStorage.setItem("store.session", session);
+      }
+      if (server && act === "logout")
+        sessionStorage.removeItem("store.session");
       await refresh();
       form?.reset();
       open(next);
@@ -104,7 +140,7 @@ export default function Home() {
     D(localStorage.theme === "dark");
     if (location.hash.startsWith("#login=")) {
       const proof = location.hash.slice(7);
-      history.replaceState(null, "", "/");
+      history.replaceState(null, "", location.pathname);
       send("login", { proof }, undefined, "profile");
     } else refresh().catch((e) => E(e.message));
   }, []);
@@ -444,6 +480,12 @@ export default function Home() {
                   {currentFile && (
                     <a
                       className="filled"
+                      onClick={(e) => {
+                        if (server && p.status && p.status !== "ok") {
+                          e.preventDefault();
+                          download(p.id, currentFile);
+                        }
+                      }}
                       href={server + "/api?file=" + encodeURIComponent(p.id)}
                     >
                       <Download />

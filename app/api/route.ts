@@ -13,8 +13,25 @@ async function handle(r: Request) {
   const q = (s: string, ...v: any[]) => db.prepare(s).bind(...v);
   const all = async (s: string, ...v: any[]) =>
     (await q(s, ...v).all<any>()).results;
-  const key =
-    r.headers.get("cookie")?.match(/(?:^|; *)store=([\w-]+)/)?.[1] || "";
+  const pages = r.headers.get("origin") === "https://pullskryt.github.io";
+  const cors: Record<string, string> = pages
+    ? { "Access-Control-Allow-Origin": "https://pullskryt.github.io" }
+    : {};
+  if (
+    r.method === "POST" &&
+    !pages &&
+    (r.headers.get("origin") !== new URL(r.url).origin ||
+      !r.headers.has("x-store"))
+  )
+    return new Response(null, { status: 403 });
+  const data = r.method === "POST" ? await r.formData() : new FormData(),
+    get = (n: string) => String(data.get(n) || "").trim(),
+    act = get("act"),
+    id = get("id"),
+    name = get("name");
+  const key = pages
+    ? get("session")
+    : r.headers.get("cookie")?.match(/(?:^|; *)store=([\w-]+)/)?.[1] || "";
   const user = await q(
     "select users.* from users join sessions using(tg) where key=? and expires>?",
     key,
@@ -24,9 +41,9 @@ async function handle(r: Request) {
   const json = (data: any, cookie = "") =>
     Response.json(data, {
       headers: {
-        ...(r.method === "GET" && !user ? {"Access-Control-Allow-Origin":"https://pullskryt.github.io"} : {}),
+        ...cors,
         "Cache-Control": "private, no-store",
-        ...(cookie
+        ...(!pages && cookie
           ? {
               "Set-Cookie":
                 "store=" +
@@ -37,10 +54,10 @@ async function handle(r: Request) {
       },
     });
   const fail = (error = "Действие недоступно") =>
-    Response.json({ error }, { status: 400 });
+    Response.json({ error }, { status: 400, headers: cors });
   const url = new URL(r.url);
-  if (r.method === "GET") {
-    const file = url.searchParams.get("file");
+  if (r.method === "GET" || act === "read") {
+    const file = url.searchParams.get("file") || get("download");
     if (file) {
       const p = await q(
         "select * from projects where id=? and (status='ok' or tg=? or ?=1)",
@@ -58,6 +75,7 @@ async function handle(r: Request) {
       return obj
         ? new Response(obj.body, {
             headers: {
+              ...cors,
               "Cache-Control": "private, no-store",
               "Content-Disposition":
                 "attachment; filename*=UTF-8''" +
@@ -93,13 +111,6 @@ async function handle(r: Request) {
       ),
     });
   }
-  if (r.headers.get("origin") !== url.origin || !r.headers.has("x-store"))
-    return fail();
-  const data = await r.formData(),
-    get = (n: string) => String(data.get(n) || "").trim(),
-    act = get("act"),
-    id = get("id"),
-    name = get("name");
   if (act === "login") {
     try {
       const [msg, sig] = get("proof").split(".");
@@ -143,7 +154,7 @@ async function handle(r: Request) {
         ),
         q("insert into sessions values(?,?,?)", session, tg, now + 2592000000),
       ]);
-      return json({}, session);
+      return json(pages ? { session } : {}, session);
     } catch {
       return fail("Ссылка недействительна. Запросите новую у бота.");
     }

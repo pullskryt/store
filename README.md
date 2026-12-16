@@ -29,4 +29,4 @@ npm run dev
 
 ## GitHub Pages
 
-Каталог опубликован на https://pullskryt.github.io/store/ из корня ветки gh-pages. Для пересборки выполните npm run pages и опубликуйте содержимое dist вместе с пустым файлом .nojekyll в gh-pages. Данные и загрузки доступны через API на Sites. Вход по ссылке из Telegram открывает полную версию магазина на Sites.
+Каталог опубликован на https://pullskryt.github.io/store/ из корня ветки gh-pages. Для пересборки выполните npm run pages и опубликуйте содержимое dist вместе с пустым файлом .nojekyll в gh-pages. Данные и загрузки доступны через API на Sites. Вход через Telegram открывает GitHub Pages. Сессия хранится в текущей вкладке.
