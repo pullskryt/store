@@ -27,6 +27,7 @@ import {
   Moon,
 } from "lucide-react";
 import seed from "./projects.json";
+const server = import.meta.env.VITE_STORE_SERVER || "";
 const official = "офф проект";
 const items = seed.map((p, i) => ({
   ...p,
@@ -65,7 +66,7 @@ export default function Home() {
     M(v);
   };
   async function refresh() {
-    const r = await fetch("/api", { cache: "no-store" });
+    const r = await fetch(server + "/api", { cache: "no-store" });
     if (!r.ok) throw Error("Не удалось загрузить магазин");
     set(await r.json());
   }
@@ -82,7 +83,7 @@ export default function Home() {
       Object.entries({ act, id, ...props }).forEach(([k, v]) =>
         f.set(k, String(v)),
       );
-      const r = await fetch("/api", {
+      const r = await fetch(server + "/api", {
         method: "POST",
         headers: { "x-store": "1" },
         body: f,
@@ -190,7 +191,7 @@ export default function Home() {
             S("");
           }}
         >
-          <img src="/favicon.svg" alt="" />
+          <img src="./favicon.svg" alt="" />
           S1mclick
         </button>
         <button
@@ -259,7 +260,7 @@ export default function Home() {
                     className={"card c" + o.i}
                     onClick={() => select(o)}
                   >
-                    <img src={"/" + o.art + ".svg"} alt="" />
+                    <img src={"./" + o.art + ".svg"} alt="" />
                     <div>
                       <h3>
                         {o.name}
@@ -443,7 +444,7 @@ export default function Home() {
                   {currentFile && (
                     <a
                       className="filled"
-                      href={"/api?file=" + encodeURIComponent(p.id)}
+                      href={server + "/api?file=" + encodeURIComponent(p.id)}
                     >
                       <Download />
                       {currentFile}

@@ -24,6 +24,7 @@ async function handle(r: Request) {
   const json = (data: any, cookie = "") =>
     Response.json(data, {
       headers: {
+        ...(r.method === "GET" && !user ? {"Access-Control-Allow-Origin":"https://pullskryt.github.io"} : {}),
         "Cache-Control": "private, no-store",
         ...(cookie
           ? {
